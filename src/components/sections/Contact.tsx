@@ -4,9 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { sendContactEmail, getEmailJsErrorMessage } from '@/lib/emailjs';
 import { Reveal, SectionHeader } from '@/components/ui/Reveal';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { telHref, text } from '@/lib/cms/helpers';
 
 const Contact = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
+  const c = useCmsSection('contact');
+  const t = (key: string) => text(c[key]);
   const fontClass = i18n.language === 'bn' ? 'font-bengali' : 'font-english';
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,36 +47,38 @@ const Contact = () => {
         <Reveal>
           <SectionHeader
             fontClass={fontClass}
-            eyebrow={i18n.language === 'bn' ? 'যোগাযোগ' : 'Contact'}
-            title={t('contact.title')}
-            description={t('contact.subtitle')}
+            eyebrow={t('eyebrow')}
+            title={t('title')}
+            description={t('subtitle')}
           />
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 max-w-6xl mx-auto">
           <Reveal className="card-editorial p-8 lg:p-10">
-              <p className={`text-sm font-semibold text-primary mb-4 ${fontClass}`}>{t('contact.nonprofitNote')}</p>
+              {t('nonprofitNote') && (
+                <p className={`text-sm font-semibold text-primary mb-4 ${fontClass}`}>{t('nonprofitNote')}</p>
+              )}
               <h3 className={`text-xl font-bold text-light-text mb-6 ${fontClass}`}>
-                {i18n.language === 'bn' ? 'যোগাযোগের তথ্য' : 'Contact Information'}
+                {t('infoHeading')}
               </h3>
 
               <dl className={`space-y-5 ${fontClass}`}>
                 {[
-                  { icon: MapPin, label: t('contact.usOfficeTitle'), value: t('contact.usOfficeAddress'), multiline: true },
-                  { icon: MapPin, label: t('contact.bangladeshAddressLabel'), value: t('contact.address') },
+                  { icon: MapPin, label: t('usOfficeTitle'), value: t('usOfficeAddress'), multiline: true },
+                  { icon: MapPin, label: t('bangladeshAddressLabel'), value: t('address') },
                   {
                     icon: Mail,
-                    label: i18n.language === 'bn' ? 'ইমেইল' : 'Email',
-                    value: t('contact.email'),
-                    href: `mailto:${t('contact.email')}`,
+                    label: t('emailLabel'),
+                    value: t('email'),
+                    href: `mailto:${t('email')}`,
                   },
                   {
                     icon: Phone,
-                    label: t('contact.bangladeshPhoneLabel'),
-                    value: t('contact.phone'),
-                    href: `tel:${t('contact.phone').replace(/[^\d+]/g, '')}`,
+                    label: t('bangladeshPhoneLabel'),
+                    value: t('phone'),
+                    href: telHref(t('phone')),
                   },
-                ].map((row) => (
+                ].filter((row) => row.value).map((row) => (
                   <div key={row.label} className="flex gap-3 border-b border-light-border pb-5 last:border-0 last:pb-0">
                     <row.icon className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden />
                     <div>
@@ -94,17 +100,17 @@ const Contact = () => {
 
           <Reveal delay="md" className="card-editorial p-8 lg:p-10">
             <h3 className={`text-2xl font-bold text-light-text mb-6 ${fontClass}`}>
-              {i18n.language === 'bn' ? 'আমাদের সাথে যোগাযোগ করুন' : 'Get in Touch'}
+              {t('formHeading')}
             </h3>
 
             {status === 'success' && (
               <p className={`mb-4 text-sm text-primary ${fontClass}`} role="status">
-                {t('contact.formSuccess')}
+                {t('formSuccess')}
               </p>
             )}
             {status === 'error' && (
               <p className={`mb-4 text-sm text-red-600 ${fontClass}`} role="alert">
-                {t('contact.formError')}
+                {t('formError')}
               </p>
             )}
 
@@ -112,7 +118,7 @@ const Contact = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="contact-name" className={`block text-sm font-medium text-light-text mb-2 ${fontClass}`}>
-                    {i18n.language === 'bn' ? 'নাম' : 'Name'}
+                    {t('nameLabel')}
                   </label>
                   <input
                     id="contact-name"
@@ -120,12 +126,12 @@ const Contact = () => {
                     type="text"
                     required
                     className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder={i18n.language === 'bn' ? 'আপনার নাম' : 'Your name'}
+                    placeholder={t('namePlaceholder')}
                   />
                 </div>
                 <div>
                   <label htmlFor="contact-email" className={`block text-sm font-medium text-light-text mb-2 ${fontClass}`}>
-                    {i18n.language === 'bn' ? 'ইমেইল' : 'Email'}
+                    {t('emailFieldLabel')}
                   </label>
                   <input
                     id="contact-email"
@@ -133,14 +139,14 @@ const Contact = () => {
                     type="email"
                     required
                     className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder={i18n.language === 'bn' ? 'আপনার ইমেইল' : 'Your email'}
+                    placeholder={t('emailPlaceholder')}
                   />
                 </div>
               </div>
 
               <div>
                 <label htmlFor="contact-subject" className={`block text-sm font-medium text-light-text mb-2 ${fontClass}`}>
-                  {i18n.language === 'bn' ? 'বিষয়' : 'Subject'}
+                  {t('subjectLabel')}
                 </label>
                 <input
                   id="contact-subject"
@@ -148,13 +154,13 @@ const Contact = () => {
                   type="text"
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder={i18n.language === 'bn' ? 'বিষয় লিখুন' : 'Enter subject'}
+                  placeholder={t('subjectPlaceholder')}
                 />
               </div>
 
               <div>
                 <label htmlFor="contact-message" className={`block text-sm font-medium text-light-text mb-2 ${fontClass}`}>
-                  {i18n.language === 'bn' ? 'বার্তা' : 'Message'}
+                  {t('messageLabel')}
                 </label>
                 <textarea
                   id="contact-message"
@@ -162,7 +168,7 @@ const Contact = () => {
                   rows={4}
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-                  placeholder={i18n.language === 'bn' ? 'আপনার বার্তা লিখুন' : 'Enter your message'}
+                  placeholder={t('messagePlaceholder')}
                 />
               </div>
 
@@ -172,9 +178,7 @@ const Contact = () => {
                 disabled={isSubmitting}
                 className={`w-full btn-primary ${fontClass}`}
               >
-                {isSubmitting
-                  ? (i18n.language === 'bn' ? 'পাঠানো হচ্ছে...' : 'Sending...')
-                  : (i18n.language === 'bn' ? 'বার্তা পাঠান' : 'Send Message')}
+                {isSubmitting ? t('submittingText') : t('submitText')}
                 <Send className="ml-2 w-5 h-5" />
               </Button>
             </form>

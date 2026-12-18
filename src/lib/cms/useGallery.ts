@@ -50,7 +50,7 @@ export function useGalleryItems(category: string) {
   return { ...query, items };
 }
 
-export function useGalleryCategoriesWithLabels() {
+export function useGalleryCategoriesWithLabels(allLabel?: string) {
   const { i18n } = useTranslation();
   const isBn = i18n.language === 'bn';
   const { data } = useGalleryCategories();
@@ -60,5 +60,5 @@ export function useGalleryCategoriesWithLabels() {
     label: isBn ? c.nameBn : c.nameEn,
   }));
 
-  return [{ id: 'all', label: isBn ? 'সব' : 'All' }, ...cats];
+  return [{ id: 'all', label: allLabel || (isBn ? 'সব' : 'All') }, ...cats];
 }

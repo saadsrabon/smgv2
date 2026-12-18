@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { sendVolunteerEmail } from '@/lib/emailjs';
 import { X, Send, UserPlus } from 'lucide-react';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { list, text } from '@/lib/cms/helpers';
+
+type Option = { value?: string; label?: string };
 
 interface VolunteerModalProps {
   isOpen: boolean;
@@ -11,6 +15,12 @@ interface VolunteerModalProps {
 
 const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
   const { i18n } = useTranslation();
+  const form = useCmsSection('volunteer_form');
+  const v = (key: string) => text(form[key]);
+  const options = (key: string) =>
+    list<Option>(form[key])
+      .map((o) => ({ value: text(o.value) || text(o.label), label: text(o.label) }))
+      .filter((o) => o.label);
   const [isVisible, setIsVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -96,7 +106,7 @@ const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
             <div className="flex items-center space-x-3">
               <UserPlus className="w-7 h-7" />
               <h2 className={`text-2xl font-bold ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                {isBengali ? 'স্বেচ্ছাসেবক হিসেবে যোগ দিন' : 'Join as a Volunteer'}
+                {v('title')}
               </h2>
             </div>
             <button
@@ -118,27 +128,23 @@ const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
                 </svg>
               </div>
               <h3 className={`text-2xl font-bold text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                {isBengali ? 'ধন্যবাদ!' : 'Thank You!'}
+                {v('successTitle')}
               </h3>
               <p className={`text-light-muted ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                {isBengali
-                  ? 'আপনার আবেদন সফলভাবে জমা হয়েছে। আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব।'
-                  : 'Your application has been submitted successfully. We will contact you soon.'}
+                {v('successMessage')}
               </p>
             </div>
           ) : submitStatus === 'error' ? (
             <div className="text-center py-8">
               <p className={`text-red-600 mb-4 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                {isBengali
-                  ? 'আবেদন পাঠাতে সমস্যা হয়েছে। আবার চেষ্টা করুন বা সরাসরি ইমেইল করুন।'
-                  : 'Failed to submit your application. Please try again or email us directly.'}
+                {v('errorMessage')}
               </p>
               <button
                 type="button"
                 onClick={() => setSubmitStatus('idle')}
                 className="btn-primary"
               >
-                {isBengali ? 'আবার চেষ্টা করুন' : 'Try Again'}
+                {v('retryText')}
               </button>
             </div>
           ) : (
@@ -146,89 +152,91 @@ const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
               {/* Name */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'পূর্ণ নাম' : 'Full Name'} <span className="text-red-500">*</span>
+                  {v('nameLabel')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   name="name"
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder={isBengali ? 'আপনার নাম লিখুন' : 'Enter your name'}
+                  placeholder={v('namePlaceholder')}
                 />
               </div>
 
               {/* Email */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'ইমেইল' : 'Email'} <span className="text-red-500">*</span>
+                  {v('emailLabel')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="email"
                   name="email"
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder={isBengali ? 'আপনার ইমেইল লিখুন' : 'Enter your email'}
+                  placeholder={v('emailPlaceholder')}
                 />
               </div>
 
               {/* Phone */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'ফোন নম্বর' : 'Phone Number'} <span className="text-red-500">*</span>
+                  {v('phoneLabel')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="tel"
                   name="phone"
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder={isBengali ? 'আপনার ফোন নম্বর লিখুন' : 'Enter your phone number'}
+                  placeholder={v('phonePlaceholder')}
                 />
               </div>
 
               {/* Interest Area */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'আগ্রহের ক্ষেত্র' : 'Area of Interest'} <span className="text-red-500">*</span>
+                  {v('interestLabel')} <span className="text-red-500">*</span>
                 </label>
                 <select
                   name="interest"
                   required
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="">{isBengali ? 'নির্বাচন করুন' : 'Select an area'}</option>
-                  <option value="education">{isBengali ? 'শিক্ষা' : 'Education'}</option>
-                  <option value="health">{isBengali ? 'স্বাস্থ্য' : 'Health'}</option>
-                  <option value="social">{isBengali ? 'সামাজিক' : 'Social'}</option>
-                  <option value="digital">{isBengali ? 'ডিজিটাল সাক্ষরতা' : 'Digital Literacy'}</option>
-                  <option value="other">{isBengali ? 'অন্যান্য' : 'Other'}</option>
+                  <option value="">{v('interestPlaceholder')}</option>
+                  {options('interestOptions').map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               {/* Availability */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'সময় পাওয়া যায়' : 'Availability'}
+                  {v('availabilityLabel')}
                 </label>
                 <select
                   name="availability"
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="weekdays">{isBengali ? 'সপ্তাহের দিন' : 'Weekdays'}</option>
-                  <option value="weekends">{isBengali ? 'সপ্তাহান্তে' : 'Weekends'}</option>
-                  <option value="flexible">{isBengali ? 'নমনীয়' : 'Flexible'}</option>
+                  {options('availabilityOptions').map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               {/* Message */}
               <div>
                 <label className={`block text-sm font-medium text-light-text mb-2 ${isBengali ? 'font-bornomala' : 'font-sans'}`}>
-                  {isBengali ? 'বার্তা (ঐচ্ছিক)' : 'Message (Optional)'}
+                  {v('messageLabel')}
                 </label>
                 <textarea
                   name="message"
                   rows={4}
                   className="w-full px-4 py-3 bg-light-bg border border-light-border rounded-lg text-light-text placeholder-light-muted focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-                  placeholder={isBengali ? 'কেন আপনি স্বেচ্ছাসেবক হতে চান?' : 'Why do you want to volunteer?'}
+                  placeholder={v('messagePlaceholder')}
                 />
               </div>
 
@@ -241,12 +249,12 @@ const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
                 {isSubmitting ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>{isBengali ? 'জমা দেওয়া হচ্ছে...' : 'Submitting...'}</span>
+                    <span>{v('submittingText')}</span>
                   </>
                 ) : (
                   <>
                     <Send className="w-5 h-5" />
-                    <span>{isBengali ? 'জমা দিন' : 'Submit Application'}</span>
+                    <span>{v('submitText')}</span>
                   </>
                 )}
               </button>

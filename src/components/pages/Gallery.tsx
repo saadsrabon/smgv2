@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Image, Video, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useGalleryCategoriesWithLabels, useGalleryItems } from '@/lib/cms/useGallery';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { text } from '@/lib/cms/helpers';
 
 interface MediaItem {
   id: string | number;
@@ -18,20 +20,15 @@ interface MediaItem {
 
 const Gallery = () => {
   const { i18n } = useTranslation();
-  useDocumentMeta({
-    title: i18n.language === 'bn'
-      ? 'গ্যালারি | Shomajgori Foundation'
-      : 'Gallery | Shomajgori Foundation',
-    description: i18n.language === 'bn'
-      ? 'সমাজ গড়ি ফাউন্ডেশনের শিক্ষা, সামাজিক ও কমিউনিটি উন্নয়ন কার্যক্রমের ছবি ও ভিডিও।'
-      : 'Photos and videos from Shomajgori Foundation education, social, and community development programs.',
-  });
+  const page = useCmsSection('gallery_page');
+  const g = (key: string) => text(page[key]);
+  useDocumentMeta({ title: g('seoTitle'), description: g('seoDescription') || undefined });
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const categories = useGalleryCategoriesWithLabels();
+  const categories = useGalleryCategoriesWithLabels(g('allLabel'));
   const { items: rawItems } = useGalleryItems(selectedCategory);
 
   const mediaItems: MediaItem[] = rawItems.map((item) => ({
@@ -80,12 +77,10 @@ const Gallery = () => {
       <div className="container-custom section-padding">
         <div className="text-center mb-12">
           <h1 className={`text-4xl md:text-5xl font-bold text-light-text mb-4 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-            {i18n.language === 'bn' ? 'ফটো ও ভিডিও গ্যালারি' : 'Photo & Video Gallery'}
+            {g('title')}
           </h1>
           <p className={`text-lg text-light-muted max-w-3xl mx-auto ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-            {i18n.language === 'bn'
-              ? 'আমাদের কমিউনিটি উন্নয়ন কার্যক্রমের ছবি এবং ভিডিও'
-              : 'Photos and videos from our community development programs'}
+            {g('subtitle')}
           </p>
         </div>
 
@@ -155,7 +150,7 @@ const Gallery = () => {
         {filteredMedia.length === 0 && (
           <div className="text-center py-16">
             <p className={`text-light-muted text-lg ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-              {i18n.language === 'bn' ? 'এই ক্যাটাগরিতে কোন মিডিয়া নেই' : 'No media found in this category'}
+              {g('emptyText')}
             </p>
           </div>
         )}

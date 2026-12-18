@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFounderModalContent } from '@/lib/cms/useHomepageContent';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { text } from '@/lib/cms/helpers';
 
 interface FounderModalProps {
   isOpen: boolean;
@@ -8,8 +9,8 @@ interface FounderModalProps {
 }
 
 const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) => {
-  const { t, i18n } = useTranslation();
-  const modal = useFounderModalContent();
+  const { i18n } = useTranslation();
+  const modal = useCmsSection('founder_modal');
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -24,9 +25,10 @@ const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const isBengali = i18n.language === 'bn';
-  const title = String(modal.title || t('modal.title'));
-  const content = String(modal.content || t('modal.content'));
-  const signature = String(modal.signature || t('modal.signature'));
+  const title = text(modal.title);
+  const content = text(modal.content);
+  const signature = text(modal.signature);
+  const closeText = text(modal.closeButtonText);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -49,6 +51,8 @@ const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) => {
             </h2>
             <button
               onClick={onClose}
+              aria-label={closeText}
+              title={closeText}
               className="text-white hover:text-gray-200 transition-colors duration-200 text-2xl font-bold"
             >
               ×
@@ -70,6 +74,18 @@ const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) => {
               ))}
             </div>
           </div>
+
+          {closeText && (
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className={`rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90 ${isBengali ? 'font-bornomala' : 'font-sans'}`}
+              >
+                {closeText}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

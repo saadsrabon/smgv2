@@ -2,20 +2,32 @@ import { useTranslation } from 'react-i18next';
 import { MapPin, Clock, ArrowUpRight } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
 import { useCmsSection } from '@/lib/cms/useHomepageContent';
-import { getImageUrl } from '@/lib/cms/helpers';
+import { getImageAlt, getImageUrl, list, text } from '@/lib/cms/helpers';
+import { SmartLink } from '@/components/ui/SmartLink';
 
-import educationImg from '@/assets/hero/education-B1rO235h.jpeg';
-import photo1 from '@/assets/hero/PHOTO-2024-06-09-10-22-25.jpg';
-import photo2 from '@/assets/hero/PHOTO-2024-10-01-08-46-54.jpg';
+const COLOR_STYLES = {
+  primary: { badge: 'bg-primary/10 text-primary', bar: 'bg-primary' },
+  teal: { badge: 'bg-secondary-teal/10 text-secondary-teal', bar: 'bg-secondary-teal' },
+  orange: { badge: 'bg-secondary-orange/10 text-secondary-orange', bar: 'bg-secondary-orange' },
+  pink: { badge: 'bg-secondary-pink/10 text-secondary-pink', bar: 'bg-secondary-pink' },
+} as const;
+type ColorKey = keyof typeof COLOR_STYLES;
+const COLOR_ORDER = Object.keys(COLOR_STYLES) as ColorKey[];
 
-const categoryStyles: Record<string, { badge: string; bar: string }> = {
-  Education: { badge: 'bg-primary/10 text-primary', bar: 'bg-primary' },
-  Digital: { badge: 'bg-secondary-teal/10 text-secondary-teal', bar: 'bg-secondary-teal' },
-  Health: { badge: 'bg-secondary-orange/10 text-secondary-orange', bar: 'bg-secondary-orange' },
-  শিক্ষা: { badge: 'bg-primary/10 text-primary', bar: 'bg-primary' },
-  ডিজিটাল: { badge: 'bg-secondary-teal/10 text-secondary-teal', bar: 'bg-secondary-teal' },
-  স্বাস্থ্য: { badge: 'bg-secondary-orange/10 text-secondary-orange', bar: 'bg-secondary-orange' },
+/** Colours for activities saved before the colour field existed. */
+const LEGACY_CATEGORY_COLORS: Record<string, ColorKey> = {
+  Education: 'primary',
+  Digital: 'teal',
+  Health: 'orange',
+  শিক্ষা: 'primary',
+  ডিজিটাল: 'teal',
+  স্বাস্থ্য: 'orange',
 };
+
+function styleFor(color: string | undefined, category: string, index: number) {
+  const key = (color && color in COLOR_STYLES ? color : LEGACY_CATEGORY_COLORS[category]) as ColorKey | undefined;
+  return COLOR_STYLES[key ?? COLOR_ORDER[index % COLOR_ORDER.length]];
+}
 
 type ActivityItem = {
   title: string;
@@ -23,30 +35,30 @@ type ActivityItem = {
   location: string;
   schedule: string;
   category: string;
-  participants: number;
+  participants: number | string;
+  color?: string;
 };
 
-const activityImages = [educationImg, educationImg, photo1, photo2];
-
 const OngoingActivities = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const activitiesCms = useCmsSection('activities');
   const fontClass = i18n.language === 'bn' ? 'font-bengali' : 'font-english';
 
-  const localeItems = t('activities.items', { returnObjects: true }) as ActivityItem[];
-  const cmsActivities = (activitiesCms.activities as ActivityItem[] | undefined)?.length
-    ? (activitiesCms.activities as ActivityItem[])
-    : localeItems;
-
-  const activities = cmsActivities.map((item, i) => ({
-    id: i + 1,
-    image: getImageUrl(activitiesCms, `activity-${i}`, activityImages[i]),
+  const activities = list<ActivityItem>(activitiesCms.activities).map((item, i) => ({
     ...item,
+    id: i + 1,
+    image: getImageUrl(activitiesCms, `activity-${i}`),
+    imageAlt: getImageAlt(activitiesCms, `activity-${i}`),
+    styles: styleFor(item.color, text(item.category), i),
   }));
 
-  const eyebrow = String(activitiesCms.eyebrow || t('activities.eyebrow'));
-  const title = String(activitiesCms.title || t('activities.title'));
-  const subtitle = String(activitiesCms.subtitle || t('activities.subtitle'));
+  const eyebrow = text(activitiesCms.eyebrow);
+  const title = text(activitiesCms.title);
+  const subtitle = text(activitiesCms.subtitle);
+  const activeProgramsLabel = text(activitiesCms.activeProgramsLabel);
+  const participantsLabel = text(activitiesCms.participantsLabel);
+  const ctaText = text(activitiesCms.ctaText);
+  const ctaLink = text(activitiesCms.ctaLink) || '#contact';
 
   return (
     <section id="activities" className="relative scroll-mt-20 overflow-hidden bg-light-bg">
@@ -63,26 +75,28 @@ const OngoingActivities = () => {
             <p className={`section-lead max-w-xl ${fontClass}`}>{subtitle}</p>
           </div>
           <p className={`text-lg font-semibold text-primary ${fontClass}`}>
-            {activities.length} {t('activities.activePrograms')}
+            {activities.length} {activeProgramsLabel}
           </p>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {activities.map((activity, index) => {
-            const styles = categoryStyles[activity.category] ?? categoryStyles.Education;
+            const { styles } = activity;
             return (
-              <Reveal key={activity.id} delay={index === 0 ? undefined : index === 1 ? 'sm' : index === 2 ? 'md' : 'lg'}>
+              <Reveal key={activity.id} delay={(['none', 'sm', 'md', 'lg'] as const)[index % 4]}>
                 <article className="group card-editorial overflow-hidden h-full flex flex-col">
                   <div className="relative h-48 overflow-hidden">
                     <img
                       src={activity.image}
-                      alt={activity.title}
+                      alt={activity.imageAlt || activity.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
+                    {activity.category && (
                     <div className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold ${styles.badge} ${fontClass}`}>
                       {activity.category}
                     </div>
+                    )}
                   </div>
 
                   <div className="flex flex-1 flex-col p-6">
@@ -102,15 +116,17 @@ const OngoingActivities = () => {
 
                     <div className="flex items-center justify-between pt-4 border-t border-light-border">
                       <span className={`text-sm font-medium text-primary ${fontClass}`}>
-                        {activity.participants} {t('activities.participants')}
+                        {text(activity.participants) && `${activity.participants} ${participantsLabel}`}
                       </span>
-                      <a
-                        href="#contact"
-                        className={`inline-flex items-center gap-1 text-sm font-semibold text-light-text hover:text-primary transition-colors ${fontClass}`}
-                      >
-                        {t('contact.cta')}
-                        <ArrowUpRight className="w-4 h-4" aria-hidden />
-                      </a>
+                      {ctaText && (
+                        <SmartLink
+                          href={ctaLink}
+                          className={`inline-flex items-center gap-1 text-sm font-semibold text-light-text hover:text-primary transition-colors ${fontClass}`}
+                        >
+                          {ctaText}
+                          <ArrowUpRight className="w-4 h-4" aria-hidden />
+                        </SmartLink>
+                      )}
                     </div>
                     <div className={`mt-3 h-1 w-full rounded-full ${styles.bar}`} aria-hidden />
                   </div>

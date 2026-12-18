@@ -10,20 +10,18 @@ import {
 } from '@/components/icons/FoundationIcons';
 import { Reveal } from '@/components/ui/Reveal';
 import { useCmsSection } from '@/lib/cms/useHomepageContent';
-import { getImageUrl } from '@/lib/cms/helpers';
-import educationImg from '@/assets/hero/education-B1rO235h.jpeg';
-import photo1 from '@/assets/hero/PHOTO-2024-06-09-10-22-25.jpg';
-import photo2 from '@/assets/hero/PHOTO-2024-10-01-08-46-54.jpg';
-import tailorImg from '@/assets/hero/tailorMachin-CgXAI2ci.png';
+import { getImageAlt, getImageUrl, list, text } from '@/lib/cms/helpers';
+import { useFollowLink } from '@/lib/links';
 
-const programConfig = {
-  education: { Icon: EducationProgramIcon, accent: '#2faaa0', image: educationImg },
-  health: { Icon: HealthProgramIcon, accent: '#0d9488', image: photo2 },
-  social: { Icon: SocialProgramIcon, accent: '#c2410c', image: photo1 },
-  economic: { Icon: EconomicProgramIcon, accent: '#be185d', image: tailorImg },
+const ICONS = {
+  education: { Icon: EducationProgramIcon, accent: '#2faaa0' },
+  health: { Icon: HealthProgramIcon, accent: '#0d9488' },
+  social: { Icon: SocialProgramIcon, accent: '#c2410c' },
+  economic: { Icon: EconomicProgramIcon, accent: '#be185d' },
 } as const;
+const ICON_ORDER = Object.keys(ICONS) as (keyof typeof ICONS)[];
 
-const programKeys = ['education', 'health', 'social', 'economic'] as const;
+type ProgramItem = { key?: string; icon?: string; title?: string; description?: string; features?: string[] };
 
 function useSlidesPerView() {
   const [count, setCount] = useState(3);
@@ -43,21 +41,36 @@ function useSlidesPerView() {
 }
 
 const Programs = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const programsCms = useCmsSection('programs');
+  const follow = useFollowLink();
   const fontClass = i18n.language === 'bn' ? 'font-bengali' : 'font-english';
   const slidesPerView = useSlidesPerView();
   const [offset, setOffset] = useState(0);
 
-  const maxOffset = Math.max(0, programKeys.length - slidesPerView);
+  const programs = list<ProgramItem>(programsCms.programs).map((program, i) => {
+    const key = text(program.key) || `program-${i}`;
+    const iconKey = (program.icon && program.icon in ICONS ? program.icon : program.key && program.key in ICONS ? program.key : ICON_ORDER[i % ICON_ORDER.length]) as keyof typeof ICONS;
+    return {
+      key,
+      title: text(program.title),
+      description: text(program.description),
+      features: list<string>(program.features).filter((f) => text(f).trim()),
+      image: getImageUrl(programsCms, key),
+      imageAlt: getImageAlt(programsCms, key),
+      ...ICONS[iconKey],
+    };
+  });
+  const learnMoreText = text(programsCms.learnMoreText);
+  const learnMoreLink = text(programsCms.learnMoreLink) || '#contact';
+  const eyebrow = text(programsCms.eyebrow);
+  const tagline = text(programsCms.tagline);
+
+  const maxOffset = Math.max(0, programs.length - slidesPerView);
 
   useEffect(() => {
     setOffset((prev) => Math.min(prev, maxOffset));
   }, [maxOffset]);
-
-  const scrollToContact = () => {
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   const goPrev = () => setOffset((o) => Math.max(0, o - 1));
   const goNext = () => setOffset((o) => Math.min(maxOffset, o + 1));
@@ -75,14 +88,12 @@ const Programs = () => {
 
       <div className="container-custom section-padding relative z-10 !pb-12 md:!pb-14">
         <Reveal className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
-          <p className={`section-eyebrow text-base ${fontClass}`}>
-            {String(programsCms.eyebrow || (i18n.language === 'bn' ? 'আমাদের কাজ' : 'What we do'))}
-          </p>
-          <h2 className={`section-title ${fontClass}`}>{String(programsCms.title || t('programs.title'))}</h2>
-          <p className={`section-lead mx-auto mt-3 ${fontClass}`}>{String(programsCms.subtitle || t('programs.subtitle'))}</p>
-          <p className={`mt-4 text-lg md:text-xl font-semibold text-primary ${fontClass}`}>
-            {String(programsCms.tagline || (i18n.language === 'bn' ? 'চলুন একসাথে পরিবর্তন আনি' : "Let's create change together"))}
-          </p>
+          {eyebrow && <p className={`section-eyebrow text-base ${fontClass}`}>{eyebrow}</p>}
+          <h2 className={`section-title ${fontClass}`}>{text(programsCms.title)}</h2>
+          <p className={`section-lead mx-auto mt-3 ${fontClass}`}>{text(programsCms.subtitle)}</p>
+          {tagline && (
+            <p className={`mt-4 text-lg md:text-xl font-semibold text-primary ${fontClass}`}>{tagline}</p>
+          )}
         </Reveal>
 
         <div className="relative">
@@ -93,7 +104,7 @@ const Programs = () => {
                 onClick={goPrev}
                 disabled={offset === 0}
                 className="absolute left-0 top-1/2 z-10 hidden -translate-y-1/2 sm:flex h-10 w-10 items-center justify-center rounded-full border border-light-border bg-light-bg shadow-sm text-light-text transition-colors hover:border-primary hover:text-primary disabled:opacity-30 disabled:pointer-events-none -translate-x-1/2 lg:-translate-x-full lg:left-0"
-                aria-label={i18n.language === 'bn' ? 'আগের প্রোগ্রাম' : 'Previous programs'}
+                aria-label={text(programsCms.previousLabel)}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -102,7 +113,7 @@ const Programs = () => {
                 onClick={goNext}
                 disabled={offset >= maxOffset}
                 className="absolute right-0 top-1/2 z-10 hidden -translate-y-1/2 sm:flex h-10 w-10 items-center justify-center rounded-full border border-light-border bg-light-bg shadow-sm text-light-text transition-colors hover:border-primary hover:text-primary disabled:opacity-30 disabled:pointer-events-none translate-x-1/2 lg:translate-x-full lg:right-0"
-                aria-label={i18n.language === 'bn' ? 'পরের প্রোগ্রাম' : 'Next programs'}
+                aria-label={text(programsCms.nextLabel)}
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -116,25 +127,18 @@ const Programs = () => {
                 transform: offset === 0 ? undefined : `translateX(calc(-${offset} * ${slideStep}))`,
               }}
             >
-              {programKeys.map((key) => {
-                const program = t(`programs.${key}`, { returnObjects: true }) as {
-                  title: string;
-                  description: string;
-                  features: string[];
-                };
-                const { Icon, accent, image } = programConfig[key];
-                const imageSrc = getImageUrl(programsCms, key, image);
-
+              {programs.map((program) => {
+                const { Icon, accent } = program;
                 return (
                   <article
-                    key={key}
+                    key={program.key}
                     className="group flex shrink-0 flex-col overflow-hidden rounded-2xl border border-light-border bg-light-surface shadow-sm transition-shadow hover:shadow-md"
                     style={{ flexBasis: slideBasis }}
                   >
                     <div className="relative h-44 overflow-hidden">
                       <img
-                        src={imageSrc}
-                        alt={program.title}
+                        src={program.image}
+                        alt={program.imageAlt || program.title}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
@@ -155,22 +159,24 @@ const Programs = () => {
                       </p>
 
                       <ul className={`space-y-2 mb-5 flex-1 ${fontClass}`}>
-                        {program.features.slice(0, 3).map((feature) => (
-                          <li key={feature} className="flex gap-2 text-sm md:text-base text-light-muted leading-snug">
+                        {program.features.map((feature, fi) => (
+                          <li key={`${fi}-${feature}`} className="flex gap-2 text-sm md:text-base text-light-muted leading-snug">
                             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
                             <span>{feature}</span>
                           </li>
                         ))}
                       </ul>
 
+                      {learnMoreText && (
                       <button
                         type="button"
-                        onClick={scrollToContact}
+                        onClick={() => follow(learnMoreLink)}
                         className={`inline-flex items-center gap-1 text-base font-semibold text-primary hover:gap-2 transition-all ${fontClass}`}
                       >
-                        {i18n.language === 'bn' ? 'আরও জানুন' : 'Learn more'}
+                        {learnMoreText}
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </button>
+                      )}
                     </div>
                   </article>
                 );
@@ -188,7 +194,7 @@ const Programs = () => {
                   className={`h-2 rounded-full transition-all duration-300 ${
                     i === offset ? 'w-8 bg-primary' : 'w-2 bg-light-border hover:bg-primary/40'
                   }`}
-                  aria-label={`${i18n.language === 'bn' ? 'স্লাইড' : 'Slide'} ${i + 1}`}
+                  aria-label={`${text(programsCms.slideLabel)} ${i + 1}`}
                   aria-current={i === offset}
                 />
               ))}

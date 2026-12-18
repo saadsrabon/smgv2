@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { list, text } from '@/lib/cms/helpers';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Chart as ChartJS,
@@ -38,26 +40,35 @@ ChartJS.register(
 
 type ViewMode = 'summary' | 'detailed';
 
+const SUMMARY_CARD_STYLES: Record<string, { icon: typeof Users; color: string }> = {
+  familiesServed: { icon: Users, color: 'primary' },
+  tutoringEnrollment: { icon: BookOpen, color: 'secondary-teal' },
+  studentImprovement: { icon: TrendingUp, color: 'secondary-orange' },
+  youthMentored: { icon: UserPlus, color: 'secondary-pink' },
+  localLeadersEmpowered: { icon: Award, color: 'primary' },
+  roleplaySessions: { icon: Mic2, color: 'secondary-teal' },
+  healthParticipants: { icon: Activity, color: 'secondary-orange' },
+  communityPrograms: { icon: Layout, color: 'secondary-pink' },
+  financialSustainability: { icon: DollarSign, color: 'primary' },
+  livesImpacted: { icon: Heart, color: 'secondary-teal' },
+};
+const FALLBACK_CARD_STYLES = Object.values(SUMMARY_CARD_STYLES);
+
 const Analytics = () => {
   const { i18n } = useTranslation();
-  useDocumentMeta({
-    title: i18n.language === 'bn'
-      ? 'বিশ্লেষণ | Shomajgori Foundation'
-      : 'Analytics | Shomajgori Foundation',
-    description: i18n.language === 'bn'
-      ? 'সমাজ গড়ি ফাউন্ডেশনের প্রভাব, কার্যক্রম ও কমিউনিটি উন্নয়নের পরিসংখ্যান।'
-      : 'Impact metrics and community development statistics from Shomajgori Foundation.',
-  });
+  const page = useCmsSection('analytics_page');
+  const a = (key: string) => text(page[key]);
+  useDocumentMeta({ title: a('seoTitle'), description: a('seoDescription') || undefined });
   const [viewMode, setViewMode] = useState<ViewMode>('summary');
   const [impactMetrics, setImpactMetrics] = useState<ImpactMetric[]>([]);
   const [publicMetrics, setPublicMetrics] = useState<PublicImpactMetrics | null>(null);
   const [selectedMetricIndex, setSelectedMetricIndex] = useState<number>(0);
-  const [selectedYear, setSelectedYear] = useState<string>('2025');
+  const years = list<string>(page.years).map(text).filter(Boolean);
+  const [selectedYear, setSelectedYear] = useState<string>(years[0] || String(new Date().getFullYear()));
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [error, setError] = useState<string | null>(null);
 
-  const years = ['2025', '2024', '2023'];
 
   const fetchData = async () => {
     setLoading(true);
@@ -77,7 +88,7 @@ const Analytics = () => {
       }
     } catch (err) {
       console.error('Error fetching metrics:', err);
-      setError(i18n.language === 'bn' ? 'Google Sheets থেকে ডেটা আনতে ব্যর্থ' : 'Failed to fetch data from Google Sheets');
+      setError(a('errorText'));
     } finally {
       setLoading(false);
     }
@@ -126,7 +137,7 @@ const Analytics = () => {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     datasets: [
       {
-        label: i18n.language === 'bn' ? 'প্রকৃত পরিমাণ' : 'Actual Amount',
+        label: a('actualAmountLabel'),
         data: selectedMetric?.monthlyActuals || [],
         borderColor: 'rgb(14, 165, 233)',
         backgroundColor: 'rgba(14, 165, 233, 0.2)',
@@ -142,7 +153,7 @@ const Analytics = () => {
     labels: ['Q1', 'Q2', 'Q3', 'Q4'],
     datasets: [
       {
-        label: i18n.language === 'bn' ? 'অর্জনের হার (%)' : 'Achievement Rate (%)',
+        label: a('achievementRateLabel'),
         data: selectedMetric?.quarterlyAchievement || [],
         backgroundColor: [
           'rgba(20, 184, 166, 0.7)',
@@ -176,6 +187,10 @@ const Analytics = () => {
     </motion.div>
   );
 
+  const summaryCards = list<{ metric?: string; title?: string; description?: string; value?: string }>(page.summaryCards).map(
+    (card) => ({ metric: text(card.metric), title: text(card.title), description: text(card.description), value: text(card.value) })
+  );
+
   const SummaryView = () => {
     if (!publicMetrics && loading) return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mt-12 animate-pulse">
@@ -190,76 +205,19 @@ const Analytics = () => {
     return (
       <div className="mt-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'পরিবার উপকৃত' : 'Families Served'} 
-            desc={i18n.language === 'bn' ? 'সরাসরি কর্মসূচির মাধ্যমে উপকৃত পরিবার' : 'Families directly served through SHOMAJGORI programs'} 
-            value={publicMetrics.familiesServed} 
-            icon={Users} 
-            color="primary" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'শিক্ষার্থী তালিকাভুক্তি' : 'Tutoring Enrollment'} 
-            desc={i18n.language === 'bn' ? 'টিউরিং প্রোগ্রামে শিক্ষার্থীর সংখ্যা' : 'Number of students enrolled in tutoring programs'} 
-            value={publicMetrics.tutoringEnrollment} 
-            icon={BookOpen} 
-            color="secondary-teal" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'শিক্ষার্থীদের উন্নতি' : 'Student Improvement'} 
-            desc={i18n.language === 'bn' ? 'একাডেমিক উন্নতি প্রদর্শনকারী শিক্ষার্থী' : 'Percentage of students showing academic improvement'} 
-            value={publicMetrics.studentImprovement} 
-            icon={TrendingUp} 
-            color="secondary-orange" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'মেন্টরিং প্রাপ্ত যুব' : 'Youth Mentored'} 
-            desc={i18n.language === 'bn' ? 'মেন্টরিং এবং নির্দেশনা প্রাপ্ত তরুণ' : 'Young people receiving ongoing mentoring and guidance'} 
-            value={publicMetrics.youthMentored} 
-            icon={UserPlus} 
-            color="secondary-pink" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'সম্পৃক্ত নেতৃবৃন্দ' : 'Local Leaders'} 
-            desc={i18n.language === 'bn' ? 'নেতৃত্বে কাজ করা স্থানীয় সদস্য' : 'Community members serving in leadership roles'} 
-            value={publicMetrics.localLeadersEmpowered} 
-            icon={Award} 
-            color="primary" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'রোলপ্লে সেশন' : 'Roleplay Sessions'} 
-            desc={i18n.language === 'bn' ? 'সৃজনশীল সংলাপ ও সচেতনতামূলক সেশন' : 'Creative dialogues building awareness and talent'} 
-            value={publicMetrics.roleplaySessions} 
-            icon={Mic2} 
-            color="secondary-teal" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'স্বাস্থ্য সুবিধাপ্রাপ্ত' : 'Health Participants'} 
-            desc={i18n.language === 'bn' ? 'স্বাস্থ্য সচেতনতামূলক কর্মসূচির সদস্য' : 'Community members reached through health activities'} 
-            value={publicMetrics.healthParticipants} 
-            icon={Activity} 
-            color="secondary-orange" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'সামাজিক কর্মসূচি' : 'Community Programs'} 
-            desc={i18n.language === 'bn' ? 'বাস্তবায়িত মোট সামাজিক কর্মসূচি' : 'Community programs initiated and implemented'} 
-            value={publicMetrics.communityPrograms} 
-            icon={Layout} 
-            color="secondary-pink" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'আর্থিক স্বনির্ভরতা' : 'Financial Sustainability'} 
-            desc={i18n.language === 'bn' ? 'স্থানীয় আয়ের মাধ্যমে পরিচালিত ব্যয়' : '% of operational costs covered by local income'} 
-            value={publicMetrics.financialSustainability} 
-            icon={DollarSign} 
-            color="primary" 
-          />
-          <SummaryCard 
-            title={i18n.language === 'bn' ? 'প্রভাবিত জীবন' : 'Lives Impacted'} 
-            desc={i18n.language === 'bn' ? 'কর্মসূচির মাধ্যমে উপকৃত মোট মানুষ' : 'Total community members reached through all programs'} 
-            value={publicMetrics.livesImpacted} 
-            icon={Heart} 
-            color="secondary-teal" 
-          />
+          {summaryCards.map((card, i) => {
+            const style = SUMMARY_CARD_STYLES[card.metric] ?? FALLBACK_CARD_STYLES[i % FALLBACK_CARD_STYLES.length];
+            return (
+              <SummaryCard
+                key={`${card.metric}-${i}`}
+                title={card.title}
+                desc={card.description}
+                value={card.value || publicMetrics[card.metric as keyof PublicImpactMetrics] || '—'}
+                icon={style.icon}
+                color={style.color}
+              />
+            );
+          })}
         </div>
 
         <div className="mt-16 flex justify-center">
@@ -269,7 +227,7 @@ const Analytics = () => {
             onClick={toggleView}
             className="flex items-center space-x-3 px-10 py-5 bg-gradient-to-r from-primary to-primary/80 text-white rounded-2xl shadow-2xl hover:shadow-primary/30 transition-all font-bold text-lg"
           >
-            <span>{i18n.language === 'bn' ? 'বিস্তারিত পরিসংখ্যান দেখুন' : 'Get More Detailed View'}</span>
+            <span>{a('detailButtonText')}</span>
             <ChevronRight className="w-6 h-6" />
           </motion.button>
         </div>
@@ -290,7 +248,7 @@ const Analytics = () => {
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           <span className={i18n.language === 'bn' ? 'font-bengali' : 'font-english'}>
-            {i18n.language === 'bn' ? 'পূর্বের পাতায় ফিরে যান' : 'Back to Summary'}
+            {a('backText')}
           </span>
         </button>
       </div>
@@ -300,7 +258,7 @@ const Analytics = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="col-span-1">
             <label className={`block text-xs font-bold text-light-muted uppercase tracking-wider mb-2 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-              {i18n.language === 'bn' ? 'বছর নির্বাচন' : 'Target Year'}
+              {a('yearLabel')}
             </label>
             <div className="relative">
               <select
@@ -319,7 +277,7 @@ const Analytics = () => {
 
           <div className="col-span-1 md:col-span-2">
             <label className={`block text-xs font-bold text-light-muted uppercase tracking-wider mb-2 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-              {i18n.language === 'bn' ? 'মেট্রিক বিশ্লেষণ' : 'Impact Metric'}
+              {a('metricLabel')}
             </label>
             <div className="relative">
               <select
@@ -333,7 +291,7 @@ const Analytics = () => {
                     <option key={index} value={index}>[{item.domain}] {item.metric}</option>
                   ))
                 ) : (
-                  <option>{loading ? 'Loading...' : 'No data available'}</option>
+                  <option>{loading ? a('loadingText') : a('noDataText')}</option>
                 )}
               </select>
               <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
@@ -350,7 +308,7 @@ const Analytics = () => {
           <div className="bg-white rounded-2xl p-6 shadow-lg border border-light-border hover:shadow-xl transition-shadow group">
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{i18n.language === 'bn' ? 'বার্ষিক লক্ষ্য' : 'Annual Target'}</p>
+                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{a('annualTargetLabel')}</p>
                 <p className="text-3xl font-bold text-light-text tracking-tight">{selectedMetric.annualTarget.toFixed(1)}</p>
               </div>
               <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -362,7 +320,7 @@ const Analytics = () => {
           <div className="bg-white rounded-2xl p-6 shadow-lg border border-light-border hover:shadow-xl transition-shadow group">
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{i18n.language === 'bn' ? 'মোট অর্জন' : 'Total Achieved'}</p>
+                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{a('totalAchievedLabel')}</p>
                 <p className="text-3xl font-bold text-light-text tracking-tight">{selectedMetric.monthlyActuals.reduce((a, b) => a + b, 0).toFixed(1)}</p>
               </div>
               <div className="w-12 h-12 bg-secondary-teal/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -374,7 +332,7 @@ const Analytics = () => {
           <div className="bg-white rounded-2xl p-6 shadow-lg border border-light-border hover:shadow-xl transition-shadow group">
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{i18n.language === 'bn' ? 'অর্জনের হার' : 'Success Rate'}</p>
+                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{a('successRateLabel')}</p>
                 <p className="text-3xl font-bold text-primary">{selectedMetric.annualAchievement}%</p>
               </div>
               <div className="w-12 h-12 bg-secondary-orange/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -386,7 +344,7 @@ const Analytics = () => {
           <div className="bg-white rounded-2xl p-6 shadow-lg border border-light-border hover:shadow-xl transition-shadow group">
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{i18n.language === 'bn' ? 'ডোমেইন' : 'Focus Area'}</p>
+                <p className={`text-light-muted text-xs font-bold uppercase tracking-tight mb-1 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>{a('focusAreaLabel')}</p>
                 <p className="text-lg font-bold text-light-text truncate max-w-[140px]">{selectedMetric.domain}</p>
               </div>
               <div className="w-12 h-12 bg-secondary-pink/10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -403,14 +361,14 @@ const Analytics = () => {
           <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-light-border">
             <h3 className="text-xl font-bold text-light-text mb-6 flex items-center">
               <div className="w-2 h-6 bg-primary rounded-full mr-3"></div>
-              {i18n.language === 'bn' ? 'মাসিক অগ্রগতি' : 'Monthly Performance'}
+              {a('monthlyChartTitle')}
             </h3>
             <div className="h-80"><Line data={monthlyData} options={chartOptions} /></div>
           </div>
           <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-light-border">
             <h3 className="text-xl font-bold text-light-text mb-6 flex items-center">
               <div className="w-2 h-6 bg-secondary-teal rounded-full mr-3"></div>
-              {i18n.language === 'bn' ? 'ত্রৈমাসিক অর্জন (%)' : 'Quarterly Achievement (%)'}
+              {a('quarterlyChartTitle')}
             </h3>
             <div className="h-80"><Bar data={quarterlyData} options={chartOptions} /></div>
           </div>
@@ -422,12 +380,12 @@ const Analytics = () => {
         <div className="max-w-4xl mx-auto mb-12">
           <div className="bg-white rounded-3xl p-8 md:p-10 shadow-2xl border border-light-border relative overflow-hidden">
             <h3 className="text-2xl font-bold text-light-text text-center mb-8">
-              {i18n.language === 'bn' ? `${selectedYear} বার্ষিক লক্ষ্য অর্জন` : `${selectedYear} Annual Target Progress`}
+              {a('annualProgressTitle').replace('{year}', selectedYear)}
             </h3>
             <div className="relative pt-1 max-w-2xl mx-auto">
               <div className="flex mb-3 items-center justify-between">
                 <span className="text-xs font-bold uppercase rounded-full text-primary bg-primary/10 px-3 py-1.5">
-                  {i18n.language === 'bn' ? 'অগ্রগতি' : 'Progress'}
+                  {a('progressLabel')}
                 </span>
                 <span className="text-3xl font-black text-primary">{selectedMetric.annualAchievement}%</span>
               </div>
@@ -440,11 +398,11 @@ const Analytics = () => {
             </div>
             <div className="mt-10 grid grid-cols-2 gap-6 max-w-2xl mx-auto">
               <div className="p-6 bg-light-bg/50 rounded-2xl border border-light-border text-center">
-                <p className="text-xs font-bold text-light-muted uppercase tracking-widest mb-1">{i18n.language === 'bn' ? 'লক্ষ্যমাত্রা' : 'Annual Goal'}</p>
+                <p className="text-xs font-bold text-light-muted uppercase tracking-widest mb-1">{a('annualGoalLabel')}</p>
                 <p className="text-2xl font-bold text-light-text">{selectedMetric.annualTarget.toFixed(1)}</p>
               </div>
               <div className="p-6 bg-light-bg/50 rounded-2xl border border-light-border text-center">
-                <p className="text-xs font-bold text-light-muted uppercase tracking-widest mb-1">{i18n.language === 'bn' ? 'অর্জিত' : 'Current Total'}</p>
+                <p className="text-xs font-bold text-light-muted uppercase tracking-widest mb-1">{a('currentTotalLabel')}</p>
                 <p className="text-2xl font-bold text-light-text">{selectedMetric.monthlyActuals.reduce((a, b) => a + b, 0).toFixed(1)}</p>
               </div>
             </div>
@@ -453,18 +411,20 @@ const Analytics = () => {
       )}
 
       {/* Embedded Chart */}
+      {a('matrixChartUrl') && (
       <div className='bg-white p-6 rounded-3xl shadow-xl border border-light-border mb-12 flex flex-col items-center'>
         <h3 className="text-xl font-bold text-light-text mb-6">
-          {i18n.language === 'bn' ? 'ইমপ্যাক্ট ম্যাট্রিক্স চার্ট (লাইভ)' : 'Interactive Impact Matrix'}
+          {a('matrixTitle')}
         </h3>
         <div className="w-full overflow-x-auto rounded-xl">
           <iframe 
             width="100%" height="568" className="min-w-[800px]" seamless frameBorder="0" scrolling="no" 
-            src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSdXkCAqK0oUxU4lfay0EcgqpfcjqWwyrw1RHc1lH-M269fp_F1QhZTQvUpJoTgKtholmzeNroa8cKo/pubchart?oid=1470004999&amp;format=interactive" 
-            title="Impact Matrix Chart"
+            src={a('matrixChartUrl')} 
+            title={a('matrixTitle')}
           ></iframe>
         </div>
       </div>
+      )}
     </motion.div>
   );
 
@@ -474,12 +434,10 @@ const Analytics = () => {
         {/* Header */}
         <div className="text-center mb-10">
           <h1 className={`text-4xl md:text-5xl font-bold text-light-text mb-4 ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-            {i18n.language === 'bn' ? 'বিশ্লেষণ ও পরিসংখ্যান' : 'Impact Analytics'}
+            {a('title')}
           </h1>
           <p className={`text-lg text-light-muted max-w-2xl mx-auto ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-            {i18n.language === 'bn' 
-              ? 'আমাদের কাজের প্রভাব এবং অগ্রগতি রিয়েল-টাইমে দেখুন' 
-              : 'Real-time monitoring of our programs and community impact'
+            {a('subtitle')
             }
           </p>
           
@@ -491,13 +449,13 @@ const Analytics = () => {
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               <span className={`font-medium ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-                {i18n.language === 'bn' ? 'রিফ্রেশ' : 'Refresh Data'}
+                {a('refreshText')}
               </span>
             </button>
             <div className="flex items-center space-x-3 text-light-muted text-sm px-5 py-2.5 bg-white rounded-xl border border-light-border shadow-sm">
               <Calendar className="w-4 h-4 text-primary" />
               <span className={`font-medium ${i18n.language === 'bn' ? 'font-bengali' : 'font-english'}`}>
-                {i18n.language === 'bn' ? 'আপডেট' : 'Refreshed'}: {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {a('refreshedLabel')}: {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
           </div>

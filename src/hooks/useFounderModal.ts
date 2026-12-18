@@ -1,37 +1,35 @@
 import { useState, useEffect } from 'react';
+import { useCmsSection, useHomepageContent } from '@/lib/cms/useHomepageContent';
 
+/** Opens the founder message once per browser session, if enabled in the CMS. */
 export const useFounderModal = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hasShownModal, setHasShownModal] = useState(false);
+  const modal = useCmsSection('founder_modal');
+  const { isFetched } = useHomepageContent();
+
+  const enabled = modal.enabled !== false;
+  const delaySeconds = Number(modal.delaySeconds);
+  const delayMs = Number.isFinite(delaySeconds) && delaySeconds >= 0 ? delaySeconds * 1000 : 10000;
 
   useEffect(() => {
-    // Check if modal has been shown before in this session
-    const modalShown = sessionStorage.getItem('founderModalShown');
-    
-    if (!modalShown) {
-      // Show modal after 30 seconds
-      const timer = setTimeout(() => {
-        setIsModalOpen(true);
-        setHasShownModal(true);
-        sessionStorage.setItem('founderModalShown', 'true');
-      }, 10000); // 30 seconds
+    // Wait for CMS settings so a disabled popup never flashes from the defaults.
+    if (!isFetched || !enabled) return;
+    if (sessionStorage.getItem('founderModalShown')) return;
 
-      return () => clearTimeout(timer);
-    }
-  }, []);
+    const timer = setTimeout(() => {
+      setIsModalOpen(true);
+      setHasShownModal(true);
+      sessionStorage.setItem('founderModalShown', 'true');
+    }, delayMs);
 
-  const openModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
+    return () => clearTimeout(timer);
+  }, [isFetched, enabled, delayMs]);
 
   return {
     isModalOpen,
-    openModal,
-    closeModal,
-    hasShownModal
+    openModal: () => setIsModalOpen(true),
+    closeModal: () => setIsModalOpen(false),
+    hasShownModal,
   };
 };

@@ -1,37 +1,32 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal, SectionHeader } from '@/components/ui/Reveal';
-import { usePhotosSection } from '@/lib/cms/useHomepageContent';
-import { getImageUrl } from '@/lib/cms/helpers';
+import { useCmsSection } from '@/lib/cms/useHomepageContent';
+import { getImageAlt, getImageUrl, list, text } from '@/lib/cms/helpers';
+import { useFollowLink } from '@/lib/links';
 
-import educationImg from '@/assets/hero/education-B1rO235h.jpeg';
-import photo1 from '@/assets/hero/PHOTO-2024-06-09-10-22-25.jpg';
-import photo2 from '@/assets/hero/PHOTO-2024-10-01-08-46-54.jpg';
-import tailorImg from '@/assets/hero/tailorMachin-CgXAI2ci.png';
+type PhotoItem = { title?: string; category?: string };
 
 const Photos = () => {
   const { i18n } = useTranslation();
-  const photosCms = usePhotosSection();
+  const photosCms = useCmsSection('photos');
+  const follow = useFollowLink();
   const fontClass = i18n.language === 'bn' ? 'font-bengali' : 'font-english';
 
-  const fallbacks = [educationImg, photo1, photo2, tailorImg];
+  const photos = list<PhotoItem>(photosCms.items).map((item, i) => ({
+    id: i + 1,
+    src: getImageUrl(photosCms, `photo-${i}`),
+    alt: getImageAlt(photosCms, `photo-${i}`),
+    title: text(item.title),
+    category: text(item.category),
+  }));
 
-  const photos = fallbacks.map((fb, i) => {
-    const item = photosCms.items[i] ?? { title: '', category: '' };
-    return {
-      id: i + 1,
-      src: getImageUrl(photosCms, `photo-${i}`, fb),
-      title: item.title,
-      category: item.category,
-    };
-  });
-
-  const eyebrow = photosCms.eyebrow;
-  const title = photosCms.title;
-  const subtitle = photosCms.subtitle;
-  const viewGallery = photosCms.viewGalleryText;
+  const eyebrow = text(photosCms.eyebrow);
+  const title = text(photosCms.title);
+  const subtitle = text(photosCms.subtitle);
+  const viewGallery = text(photosCms.viewGalleryText);
+  const viewGalleryLink = text(photosCms.viewGalleryLink) || '/gallery';
 
   return (
     <section id="photos" className="bg-light-bg scroll-mt-24 md:scroll-mt-32">
@@ -47,31 +42,33 @@ const Photos = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-10">
           {photos.map((photo, i) => (
-            <Reveal key={photo.id} delay={i === 0 ? 'none' : i === 1 ? 'sm' : i === 2 ? 'md' : 'lg'}>
+            <Reveal key={photo.id} delay={(['none', 'sm', 'md', 'lg'] as const)[i % 4]}>
               <figure className="group media-frame aspect-[4/3] relative h-full">
                 <img
                   src={photo.src}
-                  alt={photo.title}
+                  alt={photo.alt || photo.title}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
+                {(photo.title || photo.category) && (
                 <figcaption className="absolute bottom-0 left-0 right-0 bg-light-text/75 px-4 py-3 text-white">
                   <span className={`text-xs uppercase tracking-wide opacity-90 ${fontClass}`}>{photo.category}</span>
                   <p className={`font-semibold text-sm ${fontClass}`}>{photo.title}</p>
                 </figcaption>
+                )}
               </figure>
             </Reveal>
           ))}
         </div>
 
-        <Reveal className="text-center">
-          <Link to="/gallery">
-            <Button size="lg" className={`btn-primary ${fontClass}`}>
+        {viewGallery && (
+          <Reveal className="text-center">
+            <Button size="lg" className={`btn-primary ${fontClass}`} onClick={() => follow(viewGalleryLink)}>
               {viewGallery}
               <ArrowRight className="ml-2 w-5 h-5" aria-hidden />
             </Button>
-          </Link>
-        </Reveal>
+          </Reveal>
+        )}
       </div>
     </section>
   );
