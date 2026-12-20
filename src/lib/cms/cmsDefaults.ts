@@ -1129,7 +1129,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "en": {
       "name": "Shomajgori Foundation",
       "description": "Empowering communities through education, health, social engagement, and economic empowerment",
-      "legalName": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
+      "legalName": "SHOMAJGORI FOUNDATION",
       "ctaTitle": "Join Our Community",
       "ctaText": "Be part of your community's development and bring positive change.",
       "ctaButtonText": "Become a Volunteer",
@@ -1183,7 +1183,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "bn": {
       "name": "সমাজ গড়ি ফাউন্ডেশন",
       "description": "শিক্ষা, স্বাস্থ্য, সামাজিক এবং আর্থিক সম্পৃক্ততার মাধ্যমে কমিউনিটিকে শক্তিশালী করা",
-      "legalName": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
+      "legalName": "SHOMAJGORI FOUNDATION",
       "ctaTitle": "আমাদের সাথে যোগ দিন",
       "ctaText": "আপনার কমিউনিটির উন্নয়নে অংশগ্রহণ করুন এবং ইতিবাচক পরিবর্তন আনুন।",
       "ctaButtonText": "স্বেচ্ছাসেবক হন",
