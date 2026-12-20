@@ -3,13 +3,8 @@ import { useEffect } from 'react';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import ScrollToTop from './components/layout/ScrollToTop';
-import Hero from './components/sections/Hero';
-import About from './components/sections/About';
-import Programs from './components/sections/Programs';
-import Impact from './components/sections/Impact';
-import Photos from './components/sections/Photos';
-import OngoingActivities from './components/sections/OngoingActivities';
-import Contact from './components/sections/Contact';
+import HomepageSections from './components/layout/HomepageSections';
+import SiteMeta from './components/layout/SiteMeta';
 import Analytics from './components/pages/Analytics';
 import Gallery from './components/pages/Gallery';
 import PreviewHomepage from './pages/PreviewHomepage';
@@ -24,6 +19,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <SiteMeta />
       <div className="min-h-screen bg-light-bg">
         {!isPreview && <Header />}
         <Routes>
@@ -73,13 +69,7 @@ function MainPage() {
 
   return (
     <main>
-      <Hero />
-      <About />
-      <Programs />
-      <Impact />
-      <Photos />
-      <OngoingActivities />
-      <Contact />
+      <HomepageSections />
     </main>
   );
 }

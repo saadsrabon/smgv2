@@ -1,13 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import Hero from '@/components/sections/Hero';
-import About from '@/components/sections/About';
-import Programs from '@/components/sections/Programs';
-import Impact from '@/components/sections/Impact';
-import Photos from '@/components/sections/Photos';
-import OngoingActivities from '@/components/sections/OngoingActivities';
-import Contact from '@/components/sections/Contact';
+import HomepageSections from '@/components/layout/HomepageSections';
 
 export default function PreviewHomepage() {
   const [params] = useSearchParams();
@@ -26,13 +20,7 @@ export default function PreviewHomepage() {
         Preview Mode — {locale === 'bn' ? 'বাংলা' : 'English'}
       </div>
       <main>
-        <Hero />
-        <About />
-        <Programs />
-        <Impact />
-        <Photos />
-        <OngoingActivities />
-        <Contact />
+        <HomepageSections />
       </main>
     </div>
   );
