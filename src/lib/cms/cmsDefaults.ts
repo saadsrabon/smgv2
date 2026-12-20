@@ -325,7 +325,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "en": {
       "eyebrow": "Who we are",
       "title": "About Us",
-      "statement": "SHOMAJGORI FOUNDATION is a U.S.-registered nonprofit organization recognized under IRS Section 501(c)(3).",
+      "statement": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
       "purpose": "This website, shomajgori.org, is the official website and primary online presence of SHOMAJGORI FOUNDATION. The website is owned and operated by the organization and is used for its programs, communications, volunteer engagement, partnerships, fundraising activities, and community development initiatives.",
       "legalNameLabel": "Legal Name:",
       "legalName": "SHOMAJGORI FOUNDATION",
@@ -333,10 +333,86 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
       "domain": "shomajgori.org",
       "domainUrl": "https://shomajgori.org",
       "emailLabel": "Official Email:",
-      "email": "shomajgorifoundationvcc@gmail.com",
+      "email": "info@shomajgori.org",
       "videoUrl": "https://www.youtube.com/embed/ToLHHAl9KVk?autoplay=1&rel=0&modestbranding=1",
       "videoCaption": "Our Story",
       "playVideoLabel": "Play video",
+      "storyHeading": "Our Story & Impact",
+      "storyIntro": "From one village to a model community: how the Building Smart Communities initiative grew in Vogdaburi, Nilphamari.",
+      "storyTimeline": [
+        {
+          "year": "2021",
+          "title": "Building Smart Communities begins",
+          "text": "Beginning of the Building Smart Communities initiative.",
+          "link": ""
+        },
+        {
+          "year": "December 5, 2022",
+          "title": "U.S. tax-exempt status",
+          "text": "Effective date of U.S. tax-exempt status.",
+          "link": ""
+        },
+        {
+          "year": "2023",
+          "title": "Community Center development",
+          "text": "Development of the Vogdaburi Community Center began.",
+          "link": ""
+        },
+        {
+          "year": "February 1, 2025",
+          "title": "Community Center opens",
+          "text": "Official opening of the Community Center.",
+          "link": "/#impact"
+        },
+        {
+          "year": "Present",
+          "title": "Active community programs",
+          "text": "Active community programs in Education & Mentorship, Health & Wellness, Social & Moral Engagement, and Economic Empowerment.",
+          "link": "/#programs"
+        }
+      ],
+      "storyStatsHeading": "Impact so far",
+      "storyStats": [
+        {
+          "metric": "familiesServed",
+          "label": "Families served",
+          "value": ""
+        },
+        {
+          "metric": "livesImpacted",
+          "label": "Lives impacted",
+          "value": ""
+        },
+        {
+          "metric": "tutoringEnrollment",
+          "label": "Students enrolled",
+          "value": ""
+        },
+        {
+          "metric": "healthParticipants",
+          "label": "Health participants",
+          "value": ""
+        }
+      ],
+      "storyPhotosHeading": "From the community",
+      "storyLinks": [
+        {
+          "label": "Explore our programs",
+          "href": "/#programs"
+        },
+        {
+          "label": "Read impact stories",
+          "href": "/#impact"
+        },
+        {
+          "label": "See community photos",
+          "href": "/gallery"
+        },
+        {
+          "label": "View impact analytics",
+          "href": "/analytics"
+        }
+      ],
       "images": [
         {
           "key": "video-preview",
@@ -349,7 +425,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "bn": {
       "eyebrow": "আমাদের পরিচয়",
       "title": "আমাদের সম্পর্কে",
-      "statement": "SHOMAJGORI FOUNDATION (সমাজ গড়ি ফাউন্ডেশন) একটি যুক্তরাষ্ট্রে নিবন্ধিত অলাভজনক সংস্থা, যা IRS Section 501(c)(3)-এর অধীনে স্বীকৃত।",
+      "statement": "SHOMAJGORI FOUNDATION (সমাজ গড়ি ফাউন্ডেশন) — যুক্তরাষ্ট্রে নিবন্ধিত একটি 501(c)(3) প্রাইভেট ফাউন্ডেশন। EIN: 92-1345869।",
       "purpose": "এই ওয়েবসাইট, shomajgori.org, হলো SHOMAJGORI FOUNDATION-এর অফিসিয়াল ওয়েবসাইট এবং প্রাথমিক অনলাইন উপস্থিতি। ওয়েবসাইটটি সংস্থার মালিকানাধীন ও পরিচালিত, এবং প্রোগ্রাম, যোগাযোগ, স্বেচ্ছাসেবক সম্পৃক্ততা, অংশীদারিত্ব, তহবিল সংগ্রহ কার্যক্রম ও কমিউনিটি উন্নয়ন উদ্যোগের জন্য ব্যবহৃত হয়।",
       "legalNameLabel": "আইনগত নাম:",
       "legalName": "SHOMAJGORI FOUNDATION",
@@ -357,10 +433,86 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
       "domain": "shomajgori.org",
       "domainUrl": "https://shomajgori.org",
       "emailLabel": "অফিসিয়াল ইমেইল:",
-      "email": "shomajgorifoundationvcc@gmail.com",
+      "email": "info@shomajgori.org",
       "videoUrl": "https://www.youtube.com/embed/DWB6Bzk9IuQ?autoplay=1&rel=0&modestbranding=1",
       "videoCaption": "",
       "playVideoLabel": "ভিডিও চালান",
+      "storyHeading": "আমাদের গল্প ও প্রভাব",
+      "storyIntro": "একটি গ্রাম থেকে একটি মডেল কমিউনিটি: নীলফামারীর ভোগডাবুরিতে বিল্ডিং স্মার্ট কমিউনিটিজ উদ্যোগ যেভাবে এগিয়েছে।",
+      "storyTimeline": [
+        {
+          "year": "২০২১",
+          "title": "বিল্ডিং স্মার্ট কমিউনিটিজ উদ্যোগের সূচনা",
+          "text": "বিল্ডিং স্মার্ট কমিউনিটিজ উদ্যোগের যাত্রা শুরু।",
+          "link": ""
+        },
+        {
+          "year": "৫ ডিসেম্বর ২০২২",
+          "title": "যুক্তরাষ্ট্রে কর-অব্যাহতি",
+          "text": "যুক্তরাষ্ট্রে কর-অব্যাহতি মর্যাদা কার্যকর হওয়ার তারিখ।",
+          "link": ""
+        },
+        {
+          "year": "২০২৩",
+          "title": "কমিউনিটি সেন্টার নির্মাণ",
+          "text": "ভোগডাবুরি কমিউনিটি সেন্টারের নির্মাণকাজ শুরু।",
+          "link": ""
+        },
+        {
+          "year": "১ ফেব্রুয়ারি ২০২৫",
+          "title": "কমিউনিটি সেন্টারের উদ্বোধন",
+          "text": "কমিউনিটি সেন্টারের আনুষ্ঠানিক উদ্বোধন।",
+          "link": "/#impact"
+        },
+        {
+          "year": "বর্তমান",
+          "title": "চলমান কমিউনিটি কার্যক্রম",
+          "text": "শিক্ষা ও মেন্টরশিপ, স্বাস্থ্য ও সুস্থতা, সামাজিক ও নৈতিক সম্পৃক্ততা এবং অর্থনৈতিক ক্ষমতায়নে সক্রিয় কমিউনিটি কার্যক্রম।",
+          "link": "/#programs"
+        }
+      ],
+      "storyStatsHeading": "এ পর্যন্ত আমাদের প্রভাব",
+      "storyStats": [
+        {
+          "metric": "familiesServed",
+          "label": "পরিবার সেবা",
+          "value": ""
+        },
+        {
+          "metric": "livesImpacted",
+          "label": "জীবন প্রভাবিত",
+          "value": ""
+        },
+        {
+          "metric": "tutoringEnrollment",
+          "label": "শিক্ষার্থী তালিকাভুক্তি",
+          "value": ""
+        },
+        {
+          "metric": "healthParticipants",
+          "label": "স্বাস্থ্য সুবিধাপ্রাপ্ত",
+          "value": ""
+        }
+      ],
+      "storyPhotosHeading": "কমিউনিটির ছবি",
+      "storyLinks": [
+        {
+          "label": "আমাদের প্রোগ্রাম দেখুন",
+          "href": "/#programs"
+        },
+        {
+          "label": "প্রভাবের গল্প পড়ুন",
+          "href": "/#impact"
+        },
+        {
+          "label": "কমিউনিটির ছবি দেখুন",
+          "href": "/gallery"
+        },
+        {
+          "label": "প্রভাবের পরিসংখ্যান দেখুন",
+          "href": "/analytics"
+        }
+      ],
       "images": [
         {
           "key": "video-preview",
@@ -920,14 +1072,14 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
       "eyebrow": "Contact",
       "title": "Get in Touch",
       "subtitle": "Join us in building smart communities",
-      "nonprofitNote": "SHOMAJGORI FOUNDATION — U.S. nonprofit organization (IRS 501(c)(3))",
+      "nonprofitNote": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
       "infoHeading": "Contact Information",
       "usOfficeTitle": "U.S. Registered Office",
       "usOfficeAddress": "23707 Lively Ferry Lane\nRichmond, Texas 77469, USA",
       "bangladeshAddressLabel": "Bangladesh Program Address",
       "address": "Vogdaburi Community Center, BOP Bazar, Chilahati, Nilphamari, Bangladesh",
       "emailLabel": "Email",
-      "email": "shomajgorifoundationvcc@gmail.com",
+      "email": "info@shomajgori.org",
       "bangladeshPhoneLabel": "Bangladesh Program Phone",
       "phone": "+880-1759213198",
       "formHeading": "Get in Touch",
@@ -948,14 +1100,14 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
       "eyebrow": "যোগাযোগ",
       "title": "যোগাযোগ করুন",
       "subtitle": "স্মার্ট কমিউনিটি গড়ে তুলতে আমাদের সাথে যোগ দিন",
-      "nonprofitNote": "SHOMAJGORI FOUNDATION — যুক্তরাষ্ট্রের অলাভজনক সংস্থা (IRS 501(c)(3))",
+      "nonprofitNote": "SHOMAJGORI FOUNDATION — যুক্তরাষ্ট্রে নিবন্ধিত একটি 501(c)(3) প্রাইভেট ফাউন্ডেশন। EIN: 92-1345869।",
       "infoHeading": "যোগাযোগের তথ্য",
       "usOfficeTitle": "যুক্তরাষ্ট্রের নিবন্ধিত অফিস",
       "usOfficeAddress": "23707 Lively Ferry Lane\nRichmond, Texas 77469, USA",
       "bangladeshAddressLabel": "বাংলাদেশ প্রোগ্রাম ঠিকানা",
       "address": "ভোগডাবুরী কমিউনিটি সেন্টার, বিওপি বাজার , চিলাহাটি ",
       "emailLabel": "ইমেইল",
-      "email": "shomajgorifoundationvcc@gmail.com",
+      "email": "info@shomajgori.org",
       "bangladeshPhoneLabel": "বাংলাদেশ প্রোগ্রাম ফোন",
       "phone": "+৮৮০-১৭৫৯২১৩১৯৮",
       "formHeading": "আমাদের সাথে যোগাযোগ করুন",
@@ -977,7 +1129,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "en": {
       "name": "Shomajgori Foundation",
       "description": "Empowering communities through education, health, social engagement, and economic empowerment",
-      "legalName": "SHOMAJGORI FOUNDATION",
+      "legalName": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
       "ctaTitle": "Join Our Community",
       "ctaText": "Be part of your community's development and bring positive change.",
       "ctaButtonText": "Become a Volunteer",
@@ -1031,7 +1183,7 @@ export const CMS_DEFAULTS: Record<CmsSectionKey, CmsSectionDefaults> = {
     "bn": {
       "name": "সমাজ গড়ি ফাউন্ডেশন",
       "description": "শিক্ষা, স্বাস্থ্য, সামাজিক এবং আর্থিক সম্পৃক্ততার মাধ্যমে কমিউনিটিকে শক্তিশালী করা",
-      "legalName": "SHOMAJGORI FOUNDATION",
+      "legalName": "SHOMAJGORI FOUNDATION — A U.S. registered 501(c)(3) Private Foundation. EIN: 92-1345869.",
       "ctaTitle": "আমাদের সাথে যোগ দিন",
       "ctaText": "আপনার কমিউনিটির উন্নয়নে অংশগ্রহণ করুন এবং ইতিবাচক পরিবর্তন আনুন।",
       "ctaButtonText": "স্বেচ্ছাসেবক হন",

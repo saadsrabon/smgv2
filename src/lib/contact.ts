@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = 'shomajgorifoundationvcc@gmail.com';
+export const CONTACT_EMAIL = 'info@shomajgori.org';
 
 export function sendMailto({
   subject,
